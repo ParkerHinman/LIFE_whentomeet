@@ -1,3 +1,2 @@
-// Paste your Google Apps Script web app address between the quotes. It ends in /exec.
-// While this is empty, the site shows a preview with made-up people and saves nothing.
-const API_URL = '';
+// The Google Apps Script web app that stores everyone's answers.
+const API_URL = 'https://script.google.com/macros/s/AKfycby2fHbg33TnqNlZ573YOb2WmRhEz9kWX3uePl4Q8d9G7uQklhiwiUcdFheawQANAH_q3g/exec';
