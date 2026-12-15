@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIFE availability</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--cell:#14365a;--line:#2b5078;--ink:#fff;--soft:#b9d0e6;--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:auto;padding:0 max(16px,4vw)}
+h1{font-size:17px;font-weight:500;margin:0;color:var(--soft)}
+h2{font-size:22px;line-height:1.2;font-weight:500;margin:0 0 6px}
+p{margin:0}
+.soft{color:var(--soft)}
+button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--cell);padding:8px 14px}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button.main{background:var(--sky);color:#0a2540;border-color:var(--sky);font-weight:700;padding-inline:22px}
+:focus-visible{outline:3px solid var(--pink);outline-offset:1px}
+#sample{background:var(--pink);color:#1c0410;font-weight:500;padding:10px 0}
+
+header{padding:26px 0 30px;border-bottom:1px solid var(--line)}
+#best{font-size:clamp(30px,5.4vw,52px);line-height:1.08;font-weight:300;margin:10px 0 12px;text-wrap:balance}
+#best b{font-weight:700;color:var(--sky)}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+#others{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:10px 0 0}
+#others li{border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:15px}
+details{margin-top:12px;color:var(--soft)}summary{cursor:pointer;padding:6px 0}
+
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;padding-block:30px 60px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+#who{display:grid;gap:4px;margin:14px 0}
+#name{width:100%;background:#fff;color:#0a2540;border-color:#fff}
+#clash{border:2px solid var(--pink);border-radius:8px;padding:12px;margin-bottom:14px}
+#clash .row{margin-top:10px}
+.pager{justify-content:space-between;margin-bottom:8px}
+.grid{display:grid;user-select:none;-webkit-user-select:none}
+.grid .day{font-weight:500;text-align:center;font-size:14px;line-height:1.2;padding:4px 0;min-height:44px;border:0;background:none;border-radius:4px}
+.grid .day small{display:block;font-size:13px;color:var(--soft);font-weight:400}
+.grid .t{font-size:13px;line-height:1;color:var(--soft);text-align:right;padding-right:8px;transform:translateY(-6px);white-space:nowrap}
+.c{height:21px;background:var(--cell);border-right:1px solid var(--bg);cursor:pointer}
+.c.half{border-bottom:1px dotted #2b507888}
+.c.hour{border-bottom:1px solid #4a7199}
+.c:focus-visible{outline-offset:-3px}
+#mine .c{touch-action:none}
+#mine .c[aria-checked=true]{background:var(--sky)}
+#all .c.win{box-shadow:inset 3px 0 var(--pink),inset -3px 0 var(--pink)}
+#all .c.top{box-shadow:inset 3px 0 var(--pink),inset -3px 0 var(--pink),inset 0 3px var(--pink)}
+#all .c.bot{box-shadow:inset 3px 0 var(--pink),inset -3px 0 var(--pink),inset 0 -3px var(--pink)}
+#all .c.top.bot{box-shadow:inset 0 0 0 3px var(--pink)}
+.actions{margin-top:16px}
+#scale{height:14px;flex:1;max-width:180px;border-radius:3px;background:linear-gradient(90deg,var(--cell),var(--sky))}
+#key{margin:14px 0;min-height:44px}
+#info{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;min-height:110px;overflow-wrap:anywhere}
+#info p+p{margin-top:4px}
+#fail{padding:40px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="sample" hidden><div class="wrap">Preview with 40 made-up people. Nothing you do here is saved.</div></div>
+
+<header><div class="wrap">
+  <h1 id="title">LIFE program availability</h1>
+  <p id="best" aria-live="polite">Loading everyone's times…</p>
+  <div id="result" hidden>
+    <div class="row">
+      <p id="count"></p>
+      <label class="row">At least <select id="len"></select></label>
+    </div>
+    <div id="alt"><p class="soft" style="margin-top:14px">Next best</p><ul id="others"></ul></div>
+    <details id="missing"><summary></summary><p></p></details>
+  </div>
+</div></header>
+
+<div class="wrap"><p id="fail" hidden></p>
+<main id="app" hidden>
+  <section>
+    <h2>Your times</h2>
+    <p class="soft">Drag over every time you're free. Drag again to erase. Tap a day's name to fill that day. On a phone, scroll using the times on the left.</p>
+    <div id="who"><label for="name">First and last name</label><input id="name" maxlength="60" autocomplete="name"></div>
+    <div id="clash" hidden role="alert"><p></p><div class="row">
+      <button id="load">That's me, load my times</button>
+      <button id="over">That's me, use the times marked here</button></div></div>
+    <div class="row pager"><button data-go="-1">Earlier days</button><button data-go="1">Later days</button></div>
+    <div id="mine" class="grid" role="group" aria-label="Your times"></div>
+    <div class="row actions"><button class="main" id="save">Save my times</button><button id="undo" disabled>Undo</button><button id="clear">Clear</button></div>
+    <p id="status" role="status" style="margin-top:10px"></p>
+  </section>
+  <section>
+    <h2>Everyone's times</h2>
+    <p class="soft">Brighter means more people are free. The best time is outlined in pink. Select a slot to see who's free.</p>
+    <div id="key" class="row"><span>0</span><span id="scale"></span><span id="max"></span></div>
+    <div class="row pager"><button data-go="-1">Earlier days</button><button data-go="1">Later days</button></div>
+    <div id="all" class="grid" role="group" aria-label="Everyone's times"></div>
+    <div id="info" aria-live="polite"></div>
+  </section>
+</main></div>
+
+<script src="config.js"></script>
+<script>
+/* ---------- finding the best time ---------- */
+// For every possible start, take the people free for the WHOLE minimum length,
+// then stretch the end for as long as none of them drops out.
+// Ranking: most people, then longest, then earliest.
+function bestTimes(S, minutes, want) {
+  const n = Math.max(1, Math.ceil(minutes / S.step)), rows = Math.floor((S.end - S.start) / S.step);
+  const sets = S.people.map(p => new Set(p.slots)), all = [];
+  S.days.forEach((day, d) => {
+    const free = (p, r) => sets[p].has(day.key + '|' + (S.start + r * S.step));
+    for (let a = 0; a + n <= rows; a++) {
+      const who = [];
+      sets.forEach((_, p) => { for (let r = a; r < a + n; r++) if (!free(p, r)) return; who.push(p); });
+      if (!who.length) continue;
+      let b = a + n;
+      while (b < rows && who.every(p => free(p, b))) b++;
+      all.push({ d, a, b, who });
+    }
+  });
+  all.sort((x, y) => y.who.length - x.who.length || (y.b - y.a) - (x.b - x.a) || x.d - y.d || x.a - y.a);
+  const out = [];
+  for (const w of all) {
+    if (out.length === want) break;
+    if (!out.some(o => o.d === w.d && w.a < o.b && o.a < w.b)) out.push(w);
+  }
+  return out;
+}
+</script>
+<script>
+{
+const $ = s => document.querySelector(s), live = typeof API_URL === 'string' && API_URL.startsWith('https://');
+const WEEK = 7;
+let S, pick = new Set(), me = '', saved = '', undo = [], page = 0, len = 0, wins = [], focus = { mine: '0,0', all: '0,0' }, shown = null, busy = false;
+
+const rows = () => Math.floor((S.end - S.start) / S.step);
+const keyOf = (d, r) => S.days[d].key + '|' + (S.start + r * S.step);
+const clock = m => { m %= 1440; const h = Math.floor(m / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
+const at = r => clock(S.start + r * S.step);
+const span = n => n < 60 ? n + ' minutes' : n === 60 ? '1 hour' : n / 60 + ' hours';
+const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const tidy = s => s.replace(/\s+/g, ' ').trim();
+const sig = () => [...pick].sort().join();
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const remember = v => { try { if (v === undefined) return localStorage.getItem('life-name') || ''; localStorage.setItem('life-name', v); } catch (e) { return ''; } };
+
+/* ---------- the Google Sheet, or sample data until config.js has its address ---------- */
+async function call(fn, ...args) {
+  if (live) {
+    const [name, slots, replace] = args;
+    let res;
+    try {
+      // Sent as plain text: Apps Script can't answer the extra check browsers make for JSON.
+      const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: fn, code: decodeURIComponent(location.hash.slice(1)), name, slots, replace }) });
+      res = await r.json();
+    } catch (e) { throw new Error("can't reach the schedule right now. Check your connection and try again"); }
+    if (res.error) throw new Error(res.error);
+    return res.ok;
+  }
+  if (fn === 'saveAnswer') {
+    const [name, slots, replace] = args, i = demo.people.findIndex(p => same(p.name, name));
+    if (i >= 0 && !replace) return Promise.resolve({ conflict: true, state: demo });
+    const people = demo.people.slice(); people.splice(i < 0 ? people.length : i, 1, { name, slots });
+    demo = { ...demo, people };
+    return Promise.resolve({ conflict: false, name, state: demo });
+  }
+  return Promise.resolve(demo);
+}
+let demo = live ? null : makeDemo();
+function makeDemo() {
+  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(d => ({ key: d.slice(0, 3), short: d.slice(0, 3), sub: '', long: d }));
+  let x = 11; const rnd = () => (x = x * 16807 % 2147483647) / 2147483647;
+  const people = Array.from({ length: 40 }, (_, i) => {
+    const slots = [];
+    days.forEach((d, j) => {
+      const a = 480 + 30 * Math.floor(rnd() * 8), b = a + 30 * Math.floor(2 + rnd() * 6);
+      const c = 1020 + 30 * Math.floor(rnd() * 5), e = c + 30 * Math.floor(2 + rnd() * 6), p = [.6, .82, .7, .9, .4, .5, .55][j];
+      const eve = ((i * 37 + j * 61) % 100) / 100 < p;
+      for (let m = 480; m < 1320; m += 30) if ((m >= a && m < b) || (eve && m >= c && m < e)) slots.push(d.key + '|' + m);
+    });
+    return { name: 'Member ' + (i + 1), slots };
+  });
+  return { title: 'LIFE program availability', zone: 'Central Time', days, start: 480, end: 1320, step: 30, length: 60, people };
+}
+
+/* ---------- drawing ---------- */
+function build(id) {
+  const g = $('#' + id), first = page * WEEK, days = S.days.slice(first, first + WEEK);
+  g.textContent = '';
+  g.style.gridTemplateColumns = `62px repeat(${days.length},minmax(0,1fr))`;
+  g.append(el('span'));
+  days.forEach((d, i) => {
+    const h = el(id === 'mine' ? 'button' : 'div', 'day', d.short);
+    if (d.sub) h.append(el('small', '', d.sub));
+    if (id === 'mine') { h.dataset.day = first + i; h.setAttribute('aria-label', 'Fill or clear ' + d.long); }
+    g.append(h);
+  });
+  for (let r = 0; r < rows(); r++) {
+    const m = S.start + r * S.step, next = m + S.step;
+    g.append(el('span', 't', m % 60 === 0 || r === 0 ? clock(m).replace(':00', '') : ''));
+    days.forEach((d, i) => {
+      const c = el('div', 'c ' + (next % 60 === 0 ? 'hour' : next % 30 === 0 ? 'half' : ''));
+      c.dataset.at = first + i + ',' + r; c.tabIndex = -1;
+      c.setAttribute('role', id === 'mine' ? 'checkbox' : 'button');
+      g.append(c);
+    });
+  }
+  const f = g.querySelector(`[data-at="${focus[id]}"]`) || g.querySelector('.c');
+  f.tabIndex = 0; focus[id] = f.dataset.at;
+}
+const each = (id, fn) => document.querySelectorAll(`#${id} .c`).forEach(c => { const [d, r] = c.dataset.at.split(',').map(Number); fn(c, d, r); });
+
+function paintMine() {
+  each('mine', (c, d, r) => {
+    c.setAttribute('aria-checked', pick.has(keyOf(d, r)));
+    c.setAttribute('aria-label', `${S.days[d].long} ${at(r)}`);
+  });
+  $('#undo').disabled = !undo.length;
+}
+function paintAll() {
+  const tally = new Map();
+  S.people.forEach(p => new Set(p.slots).forEach(k => tally.set(k, (tally.get(k) || 0) + 1)));
+  let max = 0;
+  S.days.forEach((_, d) => { for (let r = 0; r < rows(); r++) max = Math.max(max, tally.get(keyOf(d, r)) || 0); });
+  $('#max').textContent = `${max} of ${S.people.length} people`;
+  const w = wins[0];
+  each('all', (c, d, r) => {
+    const n = tally.get(keyOf(d, r)) || 0, inside = w && w.d === d && r >= w.a && r < w.b;
+    c.style.background = `color-mix(in srgb, var(--sky) ${max ? Math.round(n / max * 100) : 0}%, var(--cell))`;
+    c.classList.toggle('win', !!inside);
+    c.classList.toggle('top', !!inside && r === w.a);
+    c.classList.toggle('bot', !!inside && r === w.b - 1);
+    c.setAttribute('aria-label', `${S.days[d].long} ${at(r)}, ${n} free`);
+  });
+  info();
+}
+function paintBest() {
+  wins = bestTimes(S, len, 4);
+  const total = S.people.length, w = wins[0], best = $('#best');
+  best.textContent = '';
+  $('#result').hidden = !total;
+  if (!total) { best.textContent = 'No answers yet. Be the first to add your times.'; return; }
+  $('#alt').hidden = wins.length < 2; $('#missing').hidden = !w;
+  if (!w) { best.textContent = `Nobody is free for ${span(len)} in a row yet.`; $('#count').textContent = `${total} answered so far`; return; }
+  best.append('The most people are available ', el('b', '', S.days[w.d].long), ' from ', el('b', '', at(w.a)), ' to ', el('b', '', at(w.b)));
+  $('#count').textContent = `${w.who.length} of ${total} can make the whole time. ${S.zone}.`;
+  $('#others').replaceChildren(...wins.slice(1).map(o => el('li', '', `${S.days[o.d].long}, ${at(o.a)} to ${at(o.b)}: ${o.who.length} ${o.who.length === 1 ? "person" : "people"}`)));
+  const out = S.people.filter((_, i) => !w.who.includes(i)).map(p => p.name);
+  $('#missing summary').textContent = out.length ? `${out.length} can't make all of it` : 'Everyone can make it';
+  $('#missing p').textContent = out.join(', ');
+}
+function info() {
+  const box = $('#info');
+  if (!shown) { box.replaceChildren(el('p', 'soft', 'No slot selected.')); return; }
+  const [d, r] = shown, k = keyOf(d, r), yes = [], no = [];
+  S.people.forEach(p => (p.slots.includes(k) ? yes : no).push(p.name));
+  box.replaceChildren(el('p', '', `${S.days[d].long}, ${at(r)} to ${at(r + 1)}`),
+    el('p', '', `Free (${yes.length}): ${yes.join(', ') || 'nobody'}`),
+    el('p', 'soft', `Not free (${no.length}): ${no.join(', ') || 'nobody'}`));
+}
+function group() { paintBest(); paintAll(); }
+function grids() {
+  const pages = Math.ceil(S.days.length / WEEK);
+  document.querySelectorAll('.pager').forEach(p => { p.hidden = pages < 2; });
+  document.querySelectorAll('[data-go]').forEach(b => { const n = page + +b.dataset.go; b.disabled = n < 0 || n >= pages; });
+  build('mine'); build('all'); paintMine(); paintAll();
+}
+function say(text) { $('#status').textContent = text; }
+function dirty() { if (sig() !== saved) say('Not saved yet.'); else say(''); }
+
+/* ---------- marking your times ---------- */
+function keep() { undo.push(new Set(pick)); if (undo.length > 50) undo.shift(); }
+function changed() { paintMine(); dirty(); }
+const mine = $('#mine');
+let drag = null;
+const cellAt = e => { const c = document.elementFromPoint(e.clientX, e.clientY); return c && mine.contains(c) && c.dataset.at ? c.dataset.at.split(',').map(Number) : null; };
+function stretch(to) {
+  const [d0, r0] = drag.from, [d1, r1] = to;
+  pick = new Set(drag.base);
+  for (let d = Math.min(d0, d1); d <= Math.max(d0, d1); d++) for (let r = Math.min(r0, r1); r <= Math.max(r0, r1); r++) drag.on ? pick.add(keyOf(d, r)) : pick.delete(keyOf(d, r));
+  paintMine();
+}
+mine.addEventListener('pointerdown', e => {
+  const c = cellAt(e); if (!c || e.button || drag) return;
+  keep(); drag = { id: e.pointerId, from: c, base: new Set(pick), on: !pick.has(keyOf(...c)) };
+  mine.setPointerCapture(e.pointerId); stretch(c);
+});
+mine.addEventListener('pointermove', e => { if (drag && e.pointerId === drag.id) { const c = cellAt(e); if (c) stretch(c); } });
+for (const t of ['pointerup', 'pointercancel']) mine.addEventListener(t, e => { if (drag && e.pointerId === drag.id) { drag = null; changed(); } });
+mine.addEventListener('click', e => {
+  const h = e.target.closest('[data-day]'); if (!h) return;
+  const ks = Array.from({ length: rows() }, (_, r) => keyOf(+h.dataset.day, r)), full = ks.every(k => pick.has(k));
+  keep(); ks.forEach(k => full ? pick.delete(k) : pick.add(k)); changed();
+});
+$('#undo').onclick = () => { if (undo.length) { pick = undo.pop(); changed(); } };
+$('#clear').onclick = () => { if (pick.size) { keep(); pick = new Set(); changed(); } };
+
+/* ---------- arrow keys in both grids, details in the group grid ---------- */
+function choose(c) { shown = c.dataset.at.split(',').map(Number); info(); }
+$('#all').addEventListener('click', e => { const c = e.target.closest('.c'); if (c) choose(c); });
+$('#all').addEventListener('pointerover', e => { const c = e.target.closest('.c'); if (c && e.pointerType === 'mouse') choose(c); });
+for (const id of ['mine', 'all']) $('#' + id).addEventListener('keydown', e => {
+  const c = e.target.closest('.c'); if (!c) return;
+  const [d, r] = c.dataset.at.split(',').map(Number), mv = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+  if (mv) {
+    e.preventDefault();
+    const n = $(`#${id} [data-at="${d + mv[0]},${r + mv[1]}"]`);
+    if (n) { c.tabIndex = -1; n.tabIndex = 0; focus[id] = n.dataset.at; n.focus(); }
+  } else if (e.key === ' ' || e.key === 'Enter') {
+    e.preventDefault();
+    if (id === 'all') choose(c); else { keep(); const k = keyOf(d, r); pick.has(k) ? pick.delete(k) : pick.add(k); changed(); }
+  }
+});
+
+/* ---------- names and saving ---------- */
+const find = n => S.people.find(p => same(p.name, n));
+function clash(p) {
+  $('#clash').hidden = !p;
+  if (p) $('#clash p').textContent = `${p.name} has already answered. If that isn't you, add a middle initial so you don't replace their times.`;
+}
+function checkName() {
+  const n = tidy($('#name').value), p = n && !same(n, me) && find(n);
+  clash(p || null); return !p;
+}
+$('#name').addEventListener('change', checkName);
+$('#name').addEventListener('input', () => clash(null));
+function adopt(p) { me = p.name; $('#name').value = p.name; pick = new Set(p.slots); saved = sig(); remember(p.name); clash(null); paintMine(); }
+$('#load').onclick = () => { const p = find(tidy($('#name').value)); if (p) { keep(); adopt(p); say('Your earlier times are loaded.'); } };
+$('#over').onclick = () => save(true);
+$('#save').onclick = () => { if (checkName()) save(false); else $('#load').focus(); };
+async function save(sure) {
+  const name = tidy($('#name').value);
+  if (busy) return;
+  if (!name) { say('Add your name first.'); $('#name').focus(); return; }
+  busy = true; $('#save').disabled = true; say('Saving…');
+  const sent = [...pick], mark = sig();
+  try {
+    const res = await call('saveAnswer', name, sent, sure || same(name, me));
+    S = res.state; group();
+    if (res.conflict) { clash(find(name)); say('Not saved yet.'); }
+    else {
+      me = res.name; saved = mark; remember(me); clash(null);
+      say(sig() !== saved ? 'Saved, but you have made changes since.' : sent.length ? 'Saved. You can come back and change your times with the same name.' : "Saved. You're marked as not free at any of these times.");
+    }
+  } catch (e) { say(`That didn't save: ${(e.message || String(e)).replace(/\.$/, '')}. Your times are still marked here, so try again.`); }
+  busy = false; $('#save').disabled = false;
+}
+
+/* ---------- start, and keep the group view fresh ---------- */
+$('#len').onchange = e => { len = +e.target.value; group(); };
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { page += +b.dataset.go; grids(); });
+async function refresh() {
+  if (busy || drag || document.hidden || !S) return;
+  try {
+    const fresh = await call('getState');
+    if (busy || drag) return;
+    const shape = s => JSON.stringify([s.days, s.start, s.end, s.step]), moved = shape(fresh) !== shape(S);
+    S = fresh; if (moved) { page = 0; shown = null; grids(); } group();
+  } catch (e) { /* keep showing the last good data */ }
+}
+(async () => {
+  $('#sample').hidden = !!live;
+  window.addEventListener('hashchange', () => location.reload());
+  try { S = await call('getState'); }
+  catch (e) { $('#best').textContent = "The schedule couldn't load"; $('#fail').hidden = false; $('#fail').textContent = e.message || String(e); return; }
+  $('#title').textContent = S.title;
+  const total = S.end - S.start, opts = new Set([30, 60, 90, 120, 150, 180, 240].filter(m => m % S.step === 0 && m <= total));
+  len = Math.min(total, Math.ceil(S.length / S.step) * S.step); opts.add(len);
+  $('#len').replaceChildren(...[...opts].sort((a, b) => a - b).map(m => new Option(span(m), m, m === len, m === len)));
+  $('#app').hidden = false;
+  paintBest(); grids();
+  const old = live && remember() && find(remember());
+  if (old) { adopt(old); say('Welcome back. Your saved times are loaded.'); }
+  if (live) { setInterval(refresh, 60000); document.addEventListener('visibilitychange', refresh); }
+})();
+}
+</script>
+</body>
+</html>
