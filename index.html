@@ -6,90 +6,17 @@
 <title>LIFE Member Availability</title>
 <meta name="theme-color" content="#154734">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
-<style>
-/* Same colors and type as the LIFE website (src/app/globals.css there):
-   midnight charcoal background, forest green bands, muted gold accent, ivory text. */
-:root{color-scheme:dark;--bg:#171c19;--ink:#f4f1e8;--brand:#154734;--accent:#d6a83d;
---soft:#f4f1e8b8;--line:#f4f1e81f;--cell:#262e2a;--mid:#24704f}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1152px;margin:auto;padding-inline:24px}
-h1{font-size:clamp(34px,5.6vw,52px);line-height:1.08;font-weight:700;letter-spacing:-.025em;margin:14px 0 0;text-wrap:balance}
-h2{font-size:26px;line-height:1.2;font-weight:700;letter-spacing:-.025em;margin:0 0 8px}
-p{margin:0}
-.soft{color:var(--soft)}
-button,select,input{font:inherit;color:inherit;min-height:44px;border:1px solid #f4f1e833;background:none;padding:8px 20px;border-radius:999px}
-button{cursor:pointer;font-weight:600}
-button:disabled{opacity:.4;cursor:default}
-button:hover:enabled{border-color:var(--accent);color:var(--accent)}
-button.main{background:var(--accent);color:var(--bg);border-color:var(--accent);padding-inline:26px}
-button.main:hover:enabled{color:var(--bg);filter:brightness(1.1)}
-select{background:var(--bg)}
-:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
-#sample{background:var(--accent);color:var(--bg);font-weight:600;padding:10px 0}
-
-header{background:var(--brand);border-bottom:1px solid var(--line);padding:clamp(40px,7vw,72px) 0 clamp(32px,5vw,52px)}
-.tag{color:var(--accent);font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.2em;line-height:1.5}
-header .soft{margin-top:14px;font-size:18px;max-width:42rem}
-
-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding-block:48px 64px}
-main section{border:1px solid var(--line);border-radius:16px;padding:24px}
-#who,#key{min-height:76px;margin:18px 0}
-#who{display:grid;gap:4px;font-weight:500}
-#name{width:100%;background:var(--ink);color:var(--bg);border-color:var(--ink);border-radius:12px;padding-inline:14px;font-weight:400}
-#clash{border:2px solid var(--accent);border-radius:12px;padding:14px;margin-bottom:16px}
-#clash .row{margin-top:10px}
-.touch{display:none}
-@media(pointer:coarse),(max-width:600px){.touch{display:inline}}
-.pager{justify-content:space-between;margin-bottom:8px}
-.grid{display:grid;user-select:none;-webkit-user-select:none}
-.grid .day{font-weight:600;text-align:center;font-size:14px;line-height:1.2;padding:4px 0;min-height:44px;border:0;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.grid .day small{font-size:13px;color:var(--soft);font-weight:400}
-.grid .t{font-size:13px;line-height:1;height:0;color:var(--soft);text-align:right;padding-right:8px;transform:translateY(-6px);white-space:nowrap}
-.c{height:var(--h,21px);background:var(--cell);border-right:1px solid var(--bg);cursor:pointer}
-.c.half{border-bottom:1px dotted #f4f1e81f}
-.c.hour{border-bottom:1px solid #f4f1e84d}
-.c:focus-visible{outline-width:2px;outline-offset:-2px;box-shadow:inset 0 0 0 4px var(--bg)}
-#mine .c{touch-action:none}
-#mine .c[aria-checked=true]{background:var(--accent)}
-/* Best time: ivory frame with a charcoal edge inside it, so it shows on gold too. */
-#all .c.win{box-shadow:inset 3px 0 var(--ink),inset -3px 0 var(--ink),inset 5px 0 var(--bg),inset -5px 0 var(--bg)}
-#all .c.top{box-shadow:inset 3px 0 var(--ink),inset -3px 0 var(--ink),inset 0 3px var(--ink),inset 5px 0 var(--bg),inset -5px 0 var(--bg),inset 0 5px var(--bg)}
-#all .c.bot{box-shadow:inset 3px 0 var(--ink),inset -3px 0 var(--ink),inset 0 -3px var(--ink),inset 5px 0 var(--bg),inset -5px 0 var(--bg),inset 0 -5px var(--bg)}
-#all .c.top.bot{box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 5px var(--bg)}
-.actions{margin-top:18px}
-#status{margin-top:10px;min-height:24px}
-#scale{height:14px;flex:1;max-width:200px;border-radius:999px;background:linear-gradient(90deg,var(--cell),var(--mid),var(--accent))}
-#info{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;min-height:110px;overflow-wrap:anywhere}
-#info p+p{margin-top:4px}
-
-#bottom{background:var(--brand);border-top:1px solid var(--line);padding:clamp(40px,6vw,64px) 0 clamp(48px,7vw,80px)}
-#best{font-size:clamp(28px,4.8vw,46px);line-height:1.12;margin:0 0 16px;text-wrap:balance}
-#best b{font-weight:inherit;color:var(--accent)}
-#count{font-size:18px}
-#alt{margin-top:28px}
-#alt p{font-weight:600}
-#others{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;padding:0;margin:10px 0 0}
-#others li{background:var(--bg);border-radius:16px;padding:16px 18px}
-#others b,#others span{display:block}
-#others b{font-weight:600}
-#others span{color:var(--soft)}
-#others span:last-child{color:var(--accent)}
-details{margin-top:18px;color:var(--soft)}summary{cursor:pointer;padding:8px 0}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#key{min-height:0}#others{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.wrap{padding-inline:16px}main{padding-block:24px 40px}main section{padding:20px 14px}.actions{gap:8px}.actions button{padding-inline:16px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="sample" hidden><div class="wrap">Preview with 40 made-up people. Nothing you do here is saved.</div></div>
 
 <header><div class="wrap">
+  <nav class="nav" aria-label="Pages"><a data-keep="./" href="./" aria-current="page">Your times</a><a data-keep="plan.html" href="plan.html">Plan a meeting</a></nav>
   <p class="tag">Student leadership program at Missouri S&amp;T</p>
   <h1>LIFE Member Availability</h1>
-  <p class="soft">Mark when you're free and save. The best time for everyone is at the bottom of the page.</p>
+  <p class="soft">Mark when you're free and save. You can come back and change your times with the same name.</p>
+  <p id="note" aria-live="polite">Loading everyone's times…</p>
 </div></header>
 
 <div class="wrap">
@@ -108,246 +35,86 @@ details{margin-top:18px;color:var(--soft)}summary{cursor:pointer;padding:8px 0}
   </section>
   <section>
     <h2>Everyone's times</h2>
-    <p class="soft">Gold means the most people are free. The best time has a white outline. Select a slot to see who's free.</p>
+    <p class="soft">Gold means the most people are free. Select a slot to see who's free.</p>
     <div id="key" class="row"><span>0</span><span id="scale"></span><span id="max"></span></div>
     <div class="row pager"><button data-go="-1">Earlier days</button><button data-go="1">Later days</button></div>
-    <div id="all" class="grid" role="group" aria-label="Everyone's times"></div>
+    <div id="all" class="grid heat" role="group" aria-label="Everyone's times"></div>
     <div id="info" aria-live="polite"></div>
   </section>
 </main></div>
 
-<section id="bottom"><div class="wrap">
-  <h2 id="best" aria-live="polite">Loading everyone's times…</h2>
-  <p id="fail" hidden></p>
-  <div id="result" hidden>
-    <div class="row">
-      <p id="count"></p>
-      <label class="row">At least <select id="len"></select></label>
-    </div>
-    <div id="alt"><p>Next best</p><ul id="others"></ul></div>
-    <details id="missing"><summary></summary><p></p></details>
-  </div>
+<section id="bottom"><div class="wrap" id="go">
+  <h2>Find the best time</h2>
+  <p>Pick everyone, or just the people for a smaller meeting, and see when the most of them can make it.</p>
+  <a class="main" data-keep="plan.html" href="plan.html">Plan a meeting</a>
 </div></section>
 
 <script src="config.js"></script>
-<script>
-/* ---------- finding the best time ---------- */
-// For every possible start, take the people free for the WHOLE minimum length,
-// then stretch the end for as long as none of them drops out.
-// Ranking: most people, then longest, then earliest.
-function bestTimes(S, minutes, want) {
-  const n = Math.max(1, Math.ceil(minutes / S.step)), rows = Math.floor((S.end - S.start) / S.step);
-  const sets = S.people.map(p => new Set(p.slots)), all = [];
-  S.days.forEach((day, d) => {
-    const free = (p, r) => sets[p].has(day.key + '|' + (S.start + r * S.step));
-    for (let a = 0; a + n <= rows; a++) {
-      const who = [];
-      sets.forEach((_, p) => { for (let r = a; r < a + n; r++) if (!free(p, r)) return; who.push(p); });
-      if (!who.length) continue;
-      let b = a + n;
-      while (b < rows && who.every(p => free(p, b))) b++;
-      all.push({ d, a, b, who });
-    }
-  });
-  all.sort((x, y) => y.who.length - x.who.length || (y.b - y.a) - (x.b - x.a) || x.d - y.d || x.a - y.a);
-  const out = [];
-  for (const w of all) {
-    if (out.length === want) break;
-    if (!out.some(o => o.d === w.d && w.a < o.b && o.a < w.b)) out.push(w);
-  }
-  return out;
-}
-</script>
+<script src="shared.js"></script>
 <script>
 {
-const $ = s => document.querySelector(s), live = typeof API_URL === 'string' && API_URL.startsWith('https://');
-const WEEK = 7;
-let S, pick = new Set(), me = '', saved = '', undo = [], page = 0, len = 0, wins = [], focus = { mine: '0,0', all: '0,0' }, shown = null, busy = false;
-
-const rows = () => Math.floor((S.end - S.start) / S.step);
-const keyOf = (d, r) => S.days[d].key + '|' + (S.start + r * S.step);
-const clock = m => { m %= 1440; const h = Math.floor(m / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
-const at = r => clock(S.start + r * S.step);
-const span = n => n < 60 ? n + ' minutes' : n === 60 ? '1 hour' : n / 60 + ' hours';
-const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
-const tidy = s => s.replace(/\s+/g, ' ').trim();
+let S, pick = new Set(), me = '', saved = '', undo = [], page = 0, focus = { mine: '0,0', all: '0,0' }, shown = null, busy = false;
+const mine = $('#mine'), all = $('#all');
+const key = (d, r) => keyOf(S, d, r);
 const sig = () => [...pick].sort().join();
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const remember = v => { try { if (v === undefined) return localStorage.getItem('life-name') || ''; localStorage.setItem('life-name', v); } catch (e) { return ''; } };
 
-/* ---------- the Google Sheet, or sample data until config.js has its address ---------- */
-async function call(fn, ...args) {
-  if (live) {
-    const [name, slots, replace] = args;
-    let res;
-    try {
-      // Sent as plain text: Apps Script can't answer the extra check browsers make for JSON.
-      const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: fn, code: decodeURIComponent(location.hash.slice(1)), name, slots, replace }) });
-      res = await r.json();
-    } catch (e) { throw new Error("can't reach the schedule right now. Check your connection and try again"); }
-    if (res.error) throw new Error(res.error);
-    return res.ok;
-  }
-  if (fn === 'saveAnswer') {
-    const [name, slots, replace] = args, i = demo.people.findIndex(p => same(p.name, name));
-    if (i >= 0 && !replace) return Promise.resolve({ conflict: true, state: demo });
-    const people = demo.people.slice(); people.splice(i < 0 ? people.length : i, 1, { name, slots });
-    demo = { ...demo, people };
-    return Promise.resolve({ conflict: false, name, state: demo });
-  }
-  return Promise.resolve(demo);
-}
-let demo = live ? null : makeDemo();
-function makeDemo() {
-  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(d => ({ key: d.slice(0, 3), short: d.slice(0, 3), sub: '', long: d }));
-  let x = 11; const rnd = () => (x = x * 16807 % 2147483647) / 2147483647;
-  const people = Array.from({ length: 40 }, (_, i) => {
-    const slots = [];
-    days.forEach((d, j) => {
-      const a = 480 + 30 * Math.floor(rnd() * 8), b = a + 30 * Math.floor(2 + rnd() * 6);
-      const c = 1020 + 30 * Math.floor(rnd() * 5), e = c + 30 * Math.floor(2 + rnd() * 6), p = [.6, .82, .7, .9, .4, .5, .55][j];
-      const eve = ((i * 37 + j * 61) % 100) / 100 < p;
-      for (let m = 480; m < 1320; m += 30) if ((m >= a && m < b) || (eve && m >= c && m < e)) slots.push(d.key + '|' + m);
-    });
-    return { name: 'Member ' + (i + 1), slots };
-  });
-  return { zone: 'Central Time', days, start: 480, end: 1320, step: 30, length: 60, people };
-}
-
 /* ---------- drawing ---------- */
-function build(id) {
-  const g = $('#' + id), first = page * WEEK, days = S.days.slice(first, first + WEEK);
-  g.textContent = '';
-  g.style.setProperty('--h', { 15: 14, 30: 21, 60: 32 }[S.step] + 'px');
-  g.style.gridTemplateColumns = `62px repeat(${days.length},minmax(0,1fr))`;
-  g.append(el('span'));
-  days.forEach((d, i) => {
-    const h = el(id === 'mine' ? 'button' : 'div', 'day', d.short);
-    if (d.sub) h.append(el('small', '', d.sub));
-    if (id === 'mine') { h.dataset.day = first + i; h.setAttribute('aria-label', 'Fill or clear ' + d.long); }
-    g.append(h);
-  });
-  for (let r = 0; r < rows(); r++) {
-    const m = S.start + r * S.step, next = m + S.step;
-    g.append(el('span', 't', m % 60 === 0 || r === 0 ? clock(m).replace(':00', '') : ''));
-    days.forEach((d, i) => {
-      const c = el('div', 'c ' + (next % 60 === 0 ? 'hour' : next % 30 === 0 ? 'half' : ''));
-      c.dataset.at = first + i + ',' + r; c.tabIndex = -1;
-      c.setAttribute('role', id === 'mine' ? 'checkbox' : 'button');
-      g.append(c);
-    });
-  }
-  const f = g.querySelector(`[data-at="${focus[id]}"]`) || g.querySelector('.c');
-  f.tabIndex = 0; focus[id] = f.dataset.at;
-}
-const each = (id, fn) => document.querySelectorAll(`#${id} .c`).forEach(c => { const [d, r] = c.dataset.at.split(',').map(Number); fn(c, d, r); });
-
 function paintMine() {
-  each('mine', (c, d, r) => {
-    c.setAttribute('aria-checked', pick.has(keyOf(d, r)));
-    c.setAttribute('aria-label', `${S.days[d].long} ${at(r)}`);
+  eachCell(mine, (c, d, r) => {
+    c.setAttribute('aria-checked', pick.has(key(d, r)));
+    c.setAttribute('aria-label', `${S.days[d].long} ${at(S, r)}`);
   });
   $('#undo').disabled = !undo.length;
 }
 function paintAll() {
-  const tally = new Map();
-  S.people.forEach(p => new Set(p.slots).forEach(k => tally.set(k, (tally.get(k) || 0) + 1)));
-  let max = 0;
-  S.days.forEach((_, d) => { for (let r = 0; r < rows(); r++) max = Math.max(max, tally.get(keyOf(d, r)) || 0); });
-  $('#max').textContent = `${max} of ${S.people.length} people`;
-  const w = wins[0];
-  each('all', (c, d, r) => {
-    const n = tally.get(keyOf(d, r)) || 0, inside = w && w.d === d && r >= w.a && r < w.b;
-    const heat = max ? Math.round(n / max * 200) : 0; // charcoal to green to gold
-    c.style.background = heat <= 100 ? `color-mix(in srgb, var(--mid) ${heat}%, var(--cell))` : `color-mix(in srgb, var(--accent) ${heat - 100}%, var(--mid))`;
-    c.classList.toggle('win', !!inside);
-    c.classList.toggle('top', !!inside && r === w.a);
-    c.classList.toggle('bot', !!inside && r === w.b - 1);
-    c.setAttribute('aria-label', `${S.days[d].long} ${at(r)}, ${n} free`);
-  });
-  info();
+  $('#max').textContent = `${paintHeat(all, S, S.people)} of ${plural(S.people.length)}`;
+  $('#note').textContent = S.people.length ? `${plural(S.people.length)} ${S.people.length === 1 ? 'has' : 'have'} answered so far.` : 'No answers yet. Be the first to add your times.';
+  slotInfo($('#info'), S, S.people, shown, 'No slot selected.');
 }
-function paintBest() {
-  wins = bestTimes(S, len, 4);
-  const total = S.people.length, w = wins[0], best = $('#best');
-  best.textContent = '';
-  $('#result').hidden = !total;
-  if (!total) { best.textContent = 'No answers yet. Be the first to add your times.'; return; }
-  $('#alt').hidden = wins.length < 2; $('#missing').hidden = !w;
-  if (!w) { best.textContent = `Nobody is free for ${span(len)} in a row yet.`; $('#count').textContent = `${total} answered so far`; return; }
-  best.append('The most people are available ', el('b', '', S.days[w.d].long), ' from ', el('b', '', at(w.a)), ' to ', el('b', '', at(w.b)));
-  $('#count').textContent = `${w.who.length} of ${total} can make the whole time. ${S.zone}.`;
-  $('#others').replaceChildren(...wins.slice(1).map(o => {
-    const li = el('li');
-    li.append(el('b', '', S.days[o.d].long), el('span', '', `${at(o.a)} to ${at(o.b)}`), el('span', '', `${o.who.length} ${o.who.length === 1 ? 'person' : 'people'}`));
-    return li;
-  }));
-  const out = S.people.filter((_, i) => !w.who.includes(i)).map(p => p.name);
-  $('#missing summary').textContent = out.length ? `${out.length} can't make all of it` : 'Everyone can make it';
-  $('#missing p').textContent = out.join(', ');
-}
-function info() {
-  const box = $('#info');
-  if (!shown) { box.replaceChildren(el('p', 'soft', 'No slot selected.')); return; }
-  const [d, r] = shown, k = keyOf(d, r), yes = [], no = [];
-  S.people.forEach(p => (p.slots.includes(k) ? yes : no).push(p.name));
-  box.replaceChildren(el('p', '', `${S.days[d].long}, ${at(r)} to ${at(r + 1)}`),
-    el('p', '', `Free (${yes.length}): ${yes.join(', ') || 'nobody'}`),
-    el('p', 'soft', `Not free (${no.length}): ${no.join(', ') || 'nobody'}`));
-}
-function group() { paintBest(); paintAll(); }
 function grids() {
   const pages = Math.ceil(S.days.length / WEEK);
   document.querySelectorAll('.pager').forEach(p => { p.hidden = pages < 2; });
   document.querySelectorAll('[data-go]').forEach(b => { const n = page + +b.dataset.go; b.disabled = n < 0 || n >= pages; });
-  build('mine'); build('all'); paintMine(); paintAll();
+  focus.mine = drawGrid(mine, S, page, true, focus.mine);
+  focus.all = drawGrid(all, S, page, false, focus.all);
+  paintMine(); paintAll();
 }
 function say(text) { $('#status').textContent = text; }
-function dirty() { if (sig() !== saved) say('Not saved yet.'); else say(''); }
+function dirty() { say(sig() !== saved ? 'Not saved yet.' : ''); }
 
 /* ---------- marking your times ---------- */
 function keep() { undo.push(new Set(pick)); if (undo.length > 50) undo.shift(); }
 function changed() { paintMine(); dirty(); }
-const mine = $('#mine');
 let drag = null;
 const cellAt = e => { const c = document.elementFromPoint(e.clientX, e.clientY); return c && mine.contains(c) && c.dataset.at ? c.dataset.at.split(',').map(Number) : null; };
 function stretch(to) {
   const [d0, r0] = drag.from, [d1, r1] = to;
   pick = new Set(drag.base);
-  for (let d = Math.min(d0, d1); d <= Math.max(d0, d1); d++) for (let r = Math.min(r0, r1); r <= Math.max(r0, r1); r++) drag.on ? pick.add(keyOf(d, r)) : pick.delete(keyOf(d, r));
+  for (let d = Math.min(d0, d1); d <= Math.max(d0, d1); d++) for (let r = Math.min(r0, r1); r <= Math.max(r0, r1); r++) drag.on ? pick.add(key(d, r)) : pick.delete(key(d, r));
   paintMine();
 }
 mine.addEventListener('pointerdown', e => {
   const c = cellAt(e); if (!c || e.button || drag) return;
-  keep(); drag = { id: e.pointerId, from: c, base: new Set(pick), on: !pick.has(keyOf(...c)) };
+  keep(); drag = { id: e.pointerId, from: c, base: new Set(pick), on: !pick.has(key(...c)) };
   mine.setPointerCapture(e.pointerId); stretch(c);
 });
 mine.addEventListener('pointermove', e => { if (drag && e.pointerId === drag.id) { const c = cellAt(e); if (c) stretch(c); } });
 for (const t of ['pointerup', 'pointercancel']) mine.addEventListener(t, e => { if (drag && e.pointerId === drag.id) { drag = null; changed(); } });
 mine.addEventListener('click', e => {
   const h = e.target.closest('[data-day]'); if (!h) return;
-  const ks = Array.from({ length: rows() }, (_, r) => keyOf(+h.dataset.day, r)), full = ks.every(k => pick.has(k));
+  const ks = Array.from({ length: rowsOf(S) }, (_, r) => key(+h.dataset.day, r)), full = ks.every(k => pick.has(k));
   keep(); ks.forEach(k => full ? pick.delete(k) : pick.add(k)); changed();
 });
 $('#undo').onclick = () => { if (undo.length) { pick = undo.pop(); changed(); } };
 $('#clear').onclick = () => { if (pick.size) { keep(); pick = new Set(); changed(); } };
+gridKeys(mine, a => { focus.mine = a; }, (c, d, r) => { keep(); const k = key(d, r); pick.has(k) ? pick.delete(k) : pick.add(k); changed(); });
 
-/* ---------- arrow keys in both grids, details in the group grid ---------- */
-function choose(c) { shown = c.dataset.at.split(',').map(Number); info(); }
-$('#all').addEventListener('click', e => { const c = e.target.closest('.c'); if (c) choose(c); });
-$('#all').addEventListener('pointerover', e => { const c = e.target.closest('.c'); if (c && e.pointerType === 'mouse') choose(c); });
-for (const id of ['mine', 'all']) $('#' + id).addEventListener('keydown', e => {
-  const c = e.target.closest('.c'); if (!c) return;
-  const [d, r] = c.dataset.at.split(',').map(Number), mv = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
-  if (mv) {
-    e.preventDefault();
-    const n = $(`#${id} [data-at="${d + mv[0]},${r + mv[1]}"]`);
-    if (n) { c.tabIndex = -1; n.tabIndex = 0; focus[id] = n.dataset.at; n.focus(); }
-  } else if (e.key === ' ' || e.key === 'Enter') {
-    e.preventDefault();
-    if (id === 'all') choose(c); else { keep(); const k = keyOf(d, r); pick.has(k) ? pick.delete(k) : pick.add(k); changed(); }
-  }
-});
+/* ---------- details in the group grid ---------- */
+function choose(c) { shown = c.dataset.at.split(',').map(Number); slotInfo($('#info'), S, S.people, shown, 'No slot selected.'); }
+all.addEventListener('click', e => { const c = e.target.closest('.c'); if (c) choose(c); });
+all.addEventListener('pointerover', e => { const c = e.target.closest('.c'); if (c && e.pointerType === 'mouse') choose(c); });
+gridKeys(all, a => { focus.all = a; }, c => choose(c));
 
 /* ---------- names and saving ---------- */
 const find = n => S.people.find(p => same(p.name, n));
@@ -373,7 +140,7 @@ async function save(sure) {
   const sent = [...pick], mark = sig();
   try {
     const res = await call('saveAnswer', name, sent, sure || same(name, me));
-    S = res.state; group();
+    S = res.state; paintAll();
     if (res.conflict) { clash(find(name)); say('Not saved yet.'); }
     else {
       me = res.name; saved = mark; remember(me); clash(null);
@@ -384,7 +151,6 @@ async function save(sure) {
 }
 
 /* ---------- start, and keep the group view fresh ---------- */
-$('#len').onchange = e => { len = +e.target.value; group(); };
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { page += +b.dataset.go; grids(); });
 async function refresh() {
   if (busy || drag || document.hidden || !S) return;
@@ -392,19 +158,17 @@ async function refresh() {
     const fresh = await call('getState');
     if (busy || drag) return;
     const shape = s => JSON.stringify([s.days, s.start, s.end, s.step]), moved = shape(fresh) !== shape(S);
-    S = fresh; if (moved) { page = 0; shown = null; grids(); } group();
+    S = fresh; if (moved) { page = 0; shown = null; grids(); } else paintAll();
   } catch (e) { /* keep showing the last good data */ }
 }
 (async () => {
-  $('#sample').hidden = !!live;
+  $('#sample').hidden = live;
+  keepCode();
   window.addEventListener('hashchange', () => location.reload());
   try { S = await call('getState'); }
-  catch (e) { $('#best').textContent = "The schedule couldn't load"; $('#fail').hidden = false; $('#fail').textContent = e.message || String(e); return; }
-  const total = S.end - S.start, opts = new Set([30, 60, 90, 120, 150, 180, 240].filter(m => m % S.step === 0 && m <= total));
-  len = Math.min(total, Math.ceil(S.length / S.step) * S.step); opts.add(len);
-  $('#len').replaceChildren(...[...opts].sort((a, b) => a - b).map(m => new Option(span(m), m, m === len, m === len)));
+  catch (e) { $('#note').textContent = `The schedule couldn't load. ${e.message || e}`; return; }
   $('#app').hidden = false;
-  paintBest(); grids();
+  grids();
   const old = live && remember() && find(remember());
   if (old) { adopt(old); say('Welcome back. Your saved times are loaded.'); }
   if (live) { setInterval(refresh, 60000); document.addEventListener('visibilitychange', refresh); }

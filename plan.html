@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan a LIFE Meeting</title>
+<meta name="theme-color" content="#154734">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="sample" hidden><div class="wrap">Preview with 40 made-up people.</div></div>
+
+<header><div class="wrap">
+  <nav class="nav" aria-label="Pages"><a data-keep="./" href="./">Your times</a><a data-keep="plan.html" href="plan.html" aria-current="page">Plan a meeting</a></nav>
+  <p class="tag">Student leadership program at Missouri S&amp;T</p>
+  <h1>Plan a Meeting</h1>
+  <p class="soft">Choose who needs to be there. The best time for just those people is at the bottom of the page.</p>
+  <p id="note" aria-live="polite">Loading everyone's times…</p>
+</div></header>
+
+<div class="wrap">
+<main id="app" hidden>
+  <section>
+    <h2>Who's coming</h2>
+    <p class="soft">Everyone who answered is listed. Tick the people this meeting is for. Your choice is remembered on this device.</p>
+    <div id="tools" class="row">
+      <input id="find" type="search" placeholder="Find a name" aria-label="Find a name" autocomplete="off">
+      <button id="every">Select all</button><button id="nobody">Clear</button>
+    </div>
+    <p id="picked" aria-live="polite"></p>
+    <ul id="people" aria-label="People"></ul>
+    <p id="none" class="soft" hidden>No names match.</p>
+  </section>
+  <section>
+    <h2>Their times</h2>
+    <p class="soft">Only the people you picked. Gold means the most of them are free, and the best time has a white outline. Select a slot to see who's free.</p>
+    <div id="key" class="row"><span>0</span><span id="scale"></span><span id="max"></span></div>
+    <div class="row pager"><button data-go="-1">Earlier days</button><button data-go="1">Later days</button></div>
+    <div id="grid" class="grid heat" role="group" aria-label="Times for the people you picked"></div>
+    <div id="info" aria-live="polite"></div>
+  </section>
+</main></div>
+
+<section id="bottom"><div class="wrap">
+  <h2 id="best" aria-live="polite"></h2>
+  <div id="result" hidden>
+    <div class="row">
+      <p id="count"></p>
+      <label class="row">At least <select id="len"></select></label>
+    </div>
+    <div id="alt"><p>Next best</p><ul id="others"></ul></div>
+    <details id="missing"><summary></summary><p></p></details>
+  </div>
+</div></section>
+
+<script src="config.js"></script>
+<script src="shared.js"></script>
+<script>
+{
+let S, len = 0, page = 0, focusAt = '0,0', shown = null, wins = [];
+let chosen = null; // lower-case names, or null for everyone
+const grid = $('#grid');
+
+/* ---------- the chosen group ---------- */
+const STORE = 'life-group';
+try { const v = JSON.parse(localStorage.getItem(STORE)); if (Array.isArray(v)) chosen = new Set(v); } catch (e) { /* start with everyone */ }
+const isIn = p => !chosen || chosen.has(p.name.toLowerCase());
+const group = () => S.people.filter(isIn);
+function store() {
+  // Picking everyone is saved as "everyone", so people who answer later are included too.
+  if (chosen && S.people.every(isIn)) chosen = null;
+  try { chosen ? localStorage.setItem(STORE, JSON.stringify([...chosen])) : localStorage.removeItem(STORE); } catch (e) { /* only remembered for this visit */ }
+}
+function setPeople(list, on) {
+  if (!chosen) chosen = new Set(S.people.map(p => p.name.toLowerCase()));
+  list.forEach(p => on ? chosen.add(p.name.toLowerCase()) : chosen.delete(p.name.toLowerCase()));
+  store(); update();
+}
+const shownPeople = () => { const q = tidy($('#find').value).toLowerCase(); return S.people.filter(p => p.name.toLowerCase().includes(q)).sort((x, y) => x.name.localeCompare(y.name)); };
+
+/* ---------- drawing ---------- */
+function listPeople() {
+  const list = shownPeople(), q = tidy($('#find').value);
+  $('#people').replaceChildren(...list.map(p => {
+    const li = el('li'), lab = el('label'), box = el('input'), txt = el('span', '', p.name);
+    box.type = 'checkbox'; box.checked = isIn(p); box.dataset.name = p.name;
+    if (!p.slots.length) txt.append(el('small', '', 'Not free at any time'));
+    lab.append(box, txt); li.append(lab); return li;
+  }));
+  $('#none').hidden = !!list.length;
+  $('#every').textContent = q ? 'Select these' : 'Select all';
+  $('#nobody').textContent = q ? 'Clear these' : 'Clear';
+}
+function ticks() {
+  document.querySelectorAll('#people input').forEach(b => { b.checked = isIn(S.people.find(p => p.name === b.dataset.name) || { name: '' }); });
+  const n = group().length;
+  $('#picked').textContent = `${n} of ${plural(S.people.length)} selected`;
+}
+function paintBest() {
+  const G = { ...S, people: group() }, total = G.people.length, best = $('#best');
+  wins = total ? bestTimes(G, len, 4) : [];
+  const w = wins[0];
+  best.textContent = '';
+  $('#result').hidden = !total;
+  if (!S.people.length) { best.textContent = 'No answers yet.'; $('#result').hidden = true; return; }
+  if (!total) { best.textContent = 'Pick at least one person to find a time.'; return; }
+  $('#alt').hidden = wins.length < 2; $('#missing').hidden = !w;
+  if (!w) { best.textContent = `Nobody you picked is free for ${span(len)} in a row.`; $('#count').textContent = `${plural(total)} picked`; return; }
+  best.append(w.who.length === total ? 'Everyone you picked is available ' : 'The most people are available ', el('b', '', S.days[w.d].long), ' from ', el('b', '', at(S, w.a)), ' to ', el('b', '', at(S, w.b)));
+  $('#count').textContent = `${w.who.length} of the ${plural(total)} you picked can make the whole time. ${S.zone}.`;
+  $('#others').replaceChildren(...wins.slice(1).map(o => {
+    const li = el('li');
+    li.append(el('b', '', S.days[o.d].long), el('span', '', `${at(S, o.a)} to ${at(S, o.b)}`), el('span', '', `${o.who.length} of ${total}`));
+    return li;
+  }));
+  const out = G.people.filter((_, i) => !w.who.includes(i)).map(p => p.name);
+  $('#missing summary').textContent = out.length ? `${out.length} can't make all of it` : 'Everyone you picked can make it';
+  $('#missing p').textContent = out.join(', ');
+}
+function paintGrid() {
+  const G = group();
+  $('#max').textContent = `${paintHeat(grid, S, G, wins[0])} of ${plural(G.length)}`;
+  slotInfo($('#info'), S, G, shown, 'No slot selected.');
+}
+function update() { ticks(); paintBest(); paintGrid(); }
+function grids() {
+  const pages = Math.ceil(S.days.length / WEEK);
+  document.querySelectorAll('.pager').forEach(p => { p.hidden = pages < 2; });
+  document.querySelectorAll('[data-go]').forEach(b => { const n = page + +b.dataset.go; b.disabled = n < 0 || n >= pages; });
+  focusAt = drawGrid(grid, S, page, false, focusAt);
+  paintGrid();
+}
+
+/* ---------- controls ---------- */
+$('#people').addEventListener('change', e => { const p = S.people.find(x => x.name === e.target.dataset.name); if (p) setPeople([p], e.target.checked); });
+$('#find').addEventListener('input', () => { listPeople(); ticks(); });
+$('#every').onclick = () => setPeople(shownPeople(), true);
+$('#nobody').onclick = () => setPeople(shownPeople(), false);
+$('#len').onchange = e => { len = +e.target.value; paintBest(); paintGrid(); };
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { page += +b.dataset.go; grids(); });
+function choose(c) { shown = c.dataset.at.split(',').map(Number); slotInfo($('#info'), S, group(), shown, 'No slot selected.'); }
+grid.addEventListener('click', e => { const c = e.target.closest('.c'); if (c) choose(c); });
+grid.addEventListener('pointerover', e => { const c = e.target.closest('.c'); if (c && e.pointerType === 'mouse') choose(c); });
+gridKeys(grid, a => { focusAt = a; }, c => choose(c));
+
+/* ---------- start, and pick up new answers ---------- */
+async function refresh() {
+  if (document.hidden || !S) return;
+  try {
+    const fresh = await call('getState');
+    const shape = s => JSON.stringify([s.days, s.start, s.end, s.step]), moved = shape(fresh) !== shape(S);
+    const names = s => s.people.map(p => p.name).join('\n'), listed = names(fresh) !== names(S);
+    S = fresh;
+    if (listed) listPeople();
+    if (moved) { page = 0; shown = null; grids(); }
+    update();
+  } catch (e) { /* keep showing the last good data */ }
+}
+(async () => {
+  $('#sample').hidden = live;
+  keepCode();
+  window.addEventListener('hashchange', () => location.reload());
+  try { S = await call('getState'); }
+  catch (e) { $('#note').textContent = `The schedule couldn't load. ${e.message || e}`; return; }
+  $('#note').textContent = S.people.length ? `${plural(S.people.length)} ${S.people.length === 1 ? 'has' : 'have'} answered so far.` : 'No answers yet. Share the main link so members can add their times.';
+  len = lengthOptions($('#len'), S);
+  $('#app').hidden = false;
+  listPeople(); grids(); update();
+  if (live) { setInterval(refresh, 60000); document.addEventListener('visibilitychange', refresh); }
+})();
+}
+</script>
+</body>
+</html>
